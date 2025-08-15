@@ -1,0 +1,69 @@
+import java.util.*;
+
+public class PizzaDeliveryApp {
+
+    static class Pizza {
+        String name;
+        double price;
+        Pizza(String n, double p) { name = n; price = p; }
+    }
+
+    static class Order {
+        String customerName;
+        String address;
+        boolean delivery;
+        List<Pizza> pizzas = new ArrayList<>();
+        double deliveryFee = 0;
+
+        double calculateTotal() {
+            double sum = pizzas.stream().mapToDouble(p -> p.price).sum();
+            return sum + (delivery ? deliveryFee : 0);
+        }
+    }
+
+    public static void main(String[] args) {
+        Scanner in = new Scanner(System.in);
+        Map<Integer, Pizza> menu = Map.of(
+            1, new Pizza("Margherita", 8.99),
+            2, new Pizza("Pepperoni", 10.99),
+            3, new Pizza("Veggie Delight", 9.99)
+        );
+
+        Order order = new Order();
+        System.out.print("Enter your name: ");
+        order.customerName = in.nextLine();
+
+        System.out.print("Delivery (D) or Pickup (P)? ");
+        order.delivery = in.nextLine().trim().equalsIgnoreCase("D");
+        if (order.delivery) {
+            System.out.print("Enter delivery address: ");
+            order.address = in.nextLine();
+            order.deliveryFee = 5.00;
+        }
+
+        System.out.println("\nPizza Menu:");
+        menu.forEach((k, p) -> System.out.printf("%d. %s - $%.2f%n", k, p.name, p.price));
+
+        while (true) {
+            System.out.print("\nSelect pizza number (or 0 to finish): ");
+            int choice = in.nextInt();
+            if (choice == 0) break;
+            Pizza p = menu.get(choice);
+            if (p != null) {
+                order.pizzas.add(p);
+                System.out.println(p.name + " added.");
+            } else {
+                System.out.println("Invalid choice. Try again.");
+            }
+        }
+
+        double total = order.calculateTotal();
+        System.out.printf("%nOrder Summary for %s:%n", order.customerName);
+        order.pizzas.forEach(p -> System.out.printf("- %s: $%.2f%n", p.name, p.price));
+        if (order.delivery) System.out.printf("Delivery Fee: $%.2f%n", order.deliveryFee);
+        System.out.printf("Total Amount: $%.2f%n", total);
+
+        System.out.println("\nThank you! Your order has been placed.");
+        in.close();
+    }
+}
